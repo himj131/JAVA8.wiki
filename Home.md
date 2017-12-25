@@ -1,1 +1,7 @@
-Welcome to the JAVA8 wiki!
+CHATER1.
+CHATER2.
+CHATER3.
+CHATER4.
+CHATER5.
+CHATER6.스트림으로 데이터 수집
+CHATER7.병렬 데이터 처리와 성능
