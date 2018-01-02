@@ -20,20 +20,43 @@
 
 ### 6.2 리듀싱과 요약
 #### 6.2.1 스트림값에서 최댓값과 최솟값 검색
-<pre><code>Comparator<Dish> dishCaloriesComparator = 
+```
+Comparator<Dish> dishCaloriesComparator = 
 		Comparator.comparing(Dish::getCalories);
 		
 Optional<Dish> mostCaloriesDish =
 		 menu.stream()
-		     .collect(maxBy(dishCaloriesComparator));</code></pre>
+		     .collect(maxBy(dishCaloriesComparator));
+```
 
 #### 6.2.2 요약 연산
-1. Collector 클래스는 Collectors.summingInt라는 특별한 요약 팩토리 메서드제공
-2. summingInt 는 객체를 int로 매핑하는 함수를 인수로 받음
-3. summingInt의 인수로 전달된 함수는 객체를 int로 매핑한 컬렉터를 반환
-4. summingInt가 collect 메서드로 전달되면 요약작업 수행
-5. 예제코드
-`메뉴 리스트의 총 칼로리를 계산함 <br/>int totalCalories = menu.stream().collect(summingInt(Dish::getCalories));`
+* Collector 클래스는 Collectors.summingInt라는 특별한 요약 팩토리 메서드제공
+* summingInt 는 객체를 int로 매핑하는 함수를 인수로 받음
+* summingInt의 인수로 전달된 함수는 객체를 int로 매핑한 컬렉터를 반환
+* summingInt가 collect 메서드로 전달되면 요약작업 수행
+* 예제코드
+```
+//메뉴 리스트의 총 칼로리를 계산함
+int totalCalories = menu.stream().collect(summingInt(Dish::getCalories));
+```
+
+#### 6.2.3 문자열 연결
+* joining : 스트림의 각 객체에 toString 메서드를 호출해서 추출한 모든 문자열을 하나의 문자열로 연결해서 반환
+```
+//메뉴의 모든 요리명 연결 
+String shortMenu = menu.stream().map(Dish::getName).collect(joining());
+String shortMenu = menu.stream().map(Dish::getName).collect(joining(",")); // 구분자로 구분가능
+```
+
+#### 6.2.4 범용 리듀싱 요약 연산 
+* reducing: 모든 특화된 컬렉터 대신 사용가능
+```
+//세개의 인수 사용(시작값, 정수로의 변환함수, 두값을 하나로 더하는 BinaryOperator)
+int totalCalories = menu.stream().collect(reducing(
+                                   0, Dish::getCalories, (i,j) -> i+j);
+```
+
+* 컬렉션 프레임워크의 유연성: 같은 연산도 다양한 방식으로 수행가능 > ** _가독성과 성능_ **을 고려하여 사용하자 !!!
 
 
 ### 6.3 그룹화
