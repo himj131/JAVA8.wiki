@@ -158,12 +158,68 @@ Collector인터페이스는 리듀싱연산(즉, 컬렉터)를 어떻게 구현�
 
 ### 6.6.1 소수로만 나누기
 1. 1단계 : Collector 클래스 시그너처 정의
+```
+public static class PrimeNumbersCollector
+            implements Collector<Integer, Map<Boolean, List<Integer>>, Map<Boolean, List<Integer>>>
+```
 2. 2단계 : 리듀싱 연산 구현
-3. 3단계 : 병렬 실행할 수 있는 컬렉터 만들기(가능하다면)
-4. 4단계 : finisher 메서드와 컬렉터의 charateristics 메서드
+```
+        //supplier 는 누적자를 만드는 함수를 반환히야 한다.
+        @Override
+        public Supplier<Map<Boolean, List<Integer>>> supplier() {
+            return () -> new HashMap<Boolean, List<Integer>>() {{
+                put(true, new ArrayList<Integer>());
+                put(false, new ArrayList<Integer>());
+            }};
+        }
 
+        //컬렉터에서 가장 중요한 메서드. 수집과정의 중간결과에 접근 가능
+        @Override
+        public BiConsumer<Map<Boolean, List<Integer>>, Integer> accumulator() {
+            return (Map<Boolean, List<Integer>> acc, Integer candidate) -> {
+                acc.get( isPrime( acc.get(true),
+                        candidate) )
+                        .add(candidate);
+            };
+        }
+
+       
+
+        @Override
+        public Function<Map<Boolean, List<Integer>>, Map<Boolean, List<Integer>>> finisher() {
+            return i -> i;
+        }
+
+        @Override
+        public Set<Characteristics> characteristics() {
+            return Collections.unmodifiableSet(EnumSet.of(IDENTITY_FINISH));
+        }
+```
+3. 3단계 : 병렬 실행할 수 있는 컬렉터 만들기(가능하다면)
+순차적인 알고리즘에서는 컬렉터를 병렬로 사용할수 없다. 이때 combiner는 빈 구현체로 남겨놓을수 있다.
+```
+ //두번재 맵의 소수/비소수 리스트의 모든 수를 첫번째 맵에 추가
+ @Override
+        public BinaryOperator<Map<Boolean, List<Integer>>> combiner() {
+            return (Map<Boolean, List<Integer>> map1, Map<Boolean, List<Integer>> map2) -> {
+                map1.get(true).addAll(map2.get(true));
+                map1.get(false).addAll(map2.get(false));
+                return map1;
+            };
+        }
+```
+4. 4단계 : finisher 메서드와 컬렉터의 charateristics 메서드
+```
+   //accumulator의 형식은 컬렉터 결과 형식과 같으므로 항등함수 반환
+   @Override
+        public Function<Map<Boolean, List<Integer>>, Map<Boolean, List<Integer>>> finisher() {
+            return Function.identity(); //== return i -> i;
+        }
+```
 ### 6.6.2 컬렉터 성능 비교
-소스를 10번 반복실행 하면서 가장빨리 실행된 속도를 기록하는 **_하니스_**를 만들어 컬렉터의 성능을 확인한다.
+소스를 10번 반복실행 하면서 가장빨리 실행된 속도를 기록하는 **하니스(Harness)**를 만들어 컬렉터의 성능을 확인한다.
+
+
 ### 6.7 요약
 * collect 는 스트림의 요소를 요약 결과로 누적하는 다양한 방법(컬렉터라 불리는)을 인수로 갖는 최종 연산이다.
 * 스트림의 요소를 하나의 값으로 리듀스하고 요약하는 컬렉터뿐 아니라 최솟값, 최댓값, 평균값을 계산하는 컬렉터 등이 미리 정의되어 있다.
