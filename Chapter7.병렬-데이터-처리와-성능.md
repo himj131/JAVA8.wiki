@@ -125,8 +125,6 @@ public class ForkJoinSumCalculator extends RecursiveTask<Long> {  //RecursiveTas
 > * 태스크를 충분히 쪼갠뒤 각 서브태스크는 순차적으로 처리되며 이진트리의 태스크를 루트에서 역순으로 방문하여, 그 부분결과를 합쳐 최종결과를 계산 
 
 
-
-
 ####7.2.2 포크/조인 프레임워크를 제대로 사용하는 방법
 * Join메서드를 태스크에 호출하면 태스크가 생산하는 결과가 준비될 때까지 호출자를 블록 시킨다. 따라서 두 서브태스크가 모두 시작된 다음에 join을 호출해야한다.
 * RecursiveTask내에서는 ForkJoinPool의 invoke메서드를 사용하지 말아야한다. (대신 compute나 fork 메서드 직접호출)
