@@ -59,7 +59,7 @@ public static long sideEffectSum(long n) {
 병렬화 할수 있는 작업을 재귀적으로 작은 단위로 분할 -> 서브태스크의 각 결과를 합쳐서 전체결과 생성
 **포크/조인 프레임워크에서는 서브태스크를 스레드풀(ForkJoinPool)의 작업자 스레드에 분산 할당하는 ExecutorService인터페이스를 구현한다.**
 
-####7.2.1 RecursiveTask 활용
+#### 7.2.1 RecursiveTask 활용
 1. 스레드풀을 이용하려면 RecursiveTask<R>의 서브클래스를 만들어야 한다. 
 2. RecursiveTask를 정의하기 위해서는 추상메서드 compute를 구현해야한다. 
 > compute는 태스크를 서브태스크로 분할하는 로직과 더이상 분할할 수 없을 때 개별 서브태스크의 결과를 생산할 알고리즘을 정의한다.
