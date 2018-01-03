@@ -56,6 +56,65 @@ public static long sideEffectSum(long n) {
 * 최종연산의 병합과정(combiner 메서드등)의 비용이 비쌀경우 병렬스트림의 효용이 떨어질수 있다
 
 ### 7.2 포크/조인 프레임워크
+병렬화 할수 있는 작업을 재귀적으로 작은 단위로 분할 -> 서브태스크의 각 결과를 합쳐서 전체결과 생성
+**포크/조인 프레임워크에서는 서브태스크를 스레드풀(ForkJoinPool)의 작업자 스레드에 분산 할당하는 ExecutorService인터페이스를 구현한다.**
+
+####7.2.1 RecursiveTask 활용
+1. 스레드풀을 이용하려면 RecursiveTask<R>의 서브클래스를 만들어야 한다. 
+2. RecursiveTask를 정의하기 위해서는 추상메서드 compute를 구현해야한다. 
+> compute는 태스크를 서브태스크로 분할하는 로직과 더이상 분할할 수 없을 때 개별 서브태스크의 결과를 생산할 알고리즘을 정의한다.
+
+
+####7.2.2 포크/조인 프레임워크를 제대로 사용하는 방법
+####7.2.3 작업 훔치기
+```
+public class ForkJoinSumCalculator extends RecursiveTask<Long> {
+
+    public static final long THRESHOLD = 10_000;
+
+    private final long[] numbers;
+    private final int start;
+    private final int end;
+
+    public ForkJoinSumCalculator(long[] numbers) {
+        this(numbers, 0, numbers.length);
+    }
+
+    private ForkJoinSumCalculator(long[] numbers, int start, int end) {
+        this.numbers = numbers;
+        this.start = start;
+        this.end = end;
+    }
+
+    @Override
+    protected Long compute() {
+        int length = end - start;
+        if (length <= THRESHOLD) {
+            return computeSequentially();
+        }
+        ForkJoinSumCalculator leftTask = new ForkJoinSumCalculator(numbers, start, start + length/2);
+        leftTask.fork();
+        ForkJoinSumCalculator rightTask = new ForkJoinSumCalculator(numbers, start + length/2, end);
+        Long rightResult = rightTask.compute();
+        Long leftResult = leftTask.join();
+        return leftResult + rightResult;
+    }
+
+    private long computeSequentially() {
+        long sum = 0;
+        for (int i = start; i < end; i++) {
+            sum += numbers[i];
+        }
+        return sum;
+    }
+
+    public static long forkJoinSum(long n) {
+        long[] numbers = LongStream.rangeClosed(1, n).toArray();
+        ForkJoinTask<Long> task = new ForkJoinSumCalculator(numbers);
+        return FORK_JOIN_POOL.invoke(task);
+    }
+}
+```
 
 ### 7.3 Spliterator
 
