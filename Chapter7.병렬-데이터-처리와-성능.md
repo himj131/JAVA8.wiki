@@ -162,7 +162,107 @@ public class ForkJoinSumCalculator extends RecursiveTask<Long> {  //RecursiveTas
 > characteristics 메서드는 Spliterator 자체의 특성 집합을 포함하는 int를 반환한다. (이 특성을가지고 Spliterator를 최적화시킴) <br/>
 > 예) ORDERED, SIZED, NONNULL, DISTINCT 등
 
-#### 7.3.2
+#### 7.3.2 커스텀 Spliterator 구현하기
+**(함수형으로 단어 개수 계산하기)**
+```
+public static int countWordsIteratively(String s) {
+        int counter = 0;
+        boolean lastSpace = true;
+        for (char c : s.toCharArray()) {     //문자열의 모든 문자를 하나씩 탐색
+            if (Character.isWhitespace(c)) {
+                lastSpace = true;
+            } else {
+                if (lastSpace)     //공백문자를 만나면 단어 개수 증가 시킨다.
+                counter++;
+                lastSpace = Character.isWhitespace(c);
+            }
+        }
+        return counter;
+    }
+```
+**(함수형으로 단어 개수 계산 메서드 재구현하기)** <br/>
+1. 스트림은 int, long, double 기본형만 제공하므로 Stream<Character>을 사용해야한다.
+```
+Stream<Character> stream = IntStream.range(0, SENTENTCE.length())
+                                    .mapToObj(SENTENTCE::charAt);
+```
+
+2.단어수를 계산하는 int변수와 마지막 문자의 공백여부를 기억하는 boolean변수 가 필요하다. 그리고 이들 변수를 캡슐화하는 클래스도 필요하다.
+```
+ private static class WordCounter {
+        private final int counter;
+        private final boolean lastSpace;
+
+        public WordCounter(int counter, boolean lastSpace) {
+            this.counter = counter;
+            this.lastSpace = lastSpace;
+        }
+
+        public WordCounter accumulate(Character c) {  //문자열의 문자를 하나씩 탐색
+            if (Character.isWhitespace(c)) {
+                return lastSpace ? this : new WordCounter(counter, true);
+            } else {
+                return lastSpace ? new WordCounter(counter+1, false) : this;   //공백문자 만났을때 단어 개수 증가
+            }
+        }
+
+        public WordCounter combine(WordCounter wordCounter) {    // 두 WordCounter의 counter값을 더한다.
+            return new WordCounter(counter + wordCounter.counter, wordCounter.lastSpace);
+        }
+
+        public int getCounter() {
+            return counter;
+        }
+    }
+```
+**(WordCounter 병렬로 수행하기)**
+```
+private static class WordCounterSpliterator implements Spliterator<Character> {
+
+        private final String string;
+        private int currentChar = 0;
+
+        private WordCounterSpliterator(String string) {
+            this.string = string;
+        }
+
+        @Override
+        public boolean tryAdvance(Consumer<? super Character> action) {
+            action.accept(string.charAt(currentChar++));
+            return currentChar < string.length();
+        }
+
+        @Override
+        public Spliterator<Character> trySplit() {
+            int currentSize = string.length() - currentChar;
+            if (currentSize < 10) {
+                return null;
+            }
+            for (int splitPos = currentSize / 2 + currentChar; splitPos < string.length(); splitPos++) {
+                if (Character.isWhitespace(string.charAt(splitPos))) {
+                    Spliterator<Character> spliterator = new WordCounterSpliterator(string.substring(currentChar, splitPos));
+                    currentChar = splitPos;
+                    return spliterator;
+                }
+            }
+            return null;
+        }
+
+        @Override
+        public long estimateSize() {
+            return string.length() - currentChar;
+        }
+
+        @Override
+        public int characteristics() {
+            return ORDERED + SIZED + SUBSIZED + NONNULL + IMMUTABLE;
+        }
+    }
+}
+```
+
+**(wordCounterSpliterator 활용)**
+
 
 ### 7.4 요약
 * 내부 반복을 이용하면 명시적으로는 다른 스레드를 사용하지 않고도 스트림을 병렬로 처리할 수 있다.
