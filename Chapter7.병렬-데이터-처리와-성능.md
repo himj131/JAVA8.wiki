@@ -116,7 +116,17 @@ public class ForkJoinSumCalculator extends RecursiveTask<Long> {  //RecursiveTas
     }
 }
 ```
-> (참고) 일반적으로  애플리케이션에서는 둘 이상의 ForkJoinPoll을 사용하지 않는다.
+> (참고) 일반적으로  애플리케이션에서는 둘 이상의 ForkJoinPool을 사용하지 않는다.
+
+* ForkJoinSumCaculator 실행
+> * ForkJoinSumCaculator 를 ForkJoinPool로 전달하면 풀의 스레드가 ForkJoinSumCaculator의 compute 메서드를 실행하면서 작업을 수행<br/>
+> * 태스크의 크기가 충분히 작아졌는지 확인하며, 아직 태스크의 크기가 크다고 판단되면 숫자배열을 반으로 분할해서 두개의 새로운 ForkJoinSumCaculator로 할당
+> * 다시 ForkJoinPool이 새로 생성된 ForkJoinSumCaculator를 실행<br/>
+> * 태스크를 충분히 쪼갠뒤 각 서브태스크는 순차적으로 처리되며 이진트리의 태스크를 루트에서 역순으로 방문하여, 그 부분결과를 합쳐 최종결과를 계산 
+
+
+
+
 ####7.2.2 포크/조인 프레임워크를 제대로 사용하는 방법
 ####7.2.3 작업 훔치기
 
