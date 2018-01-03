@@ -229,19 +229,21 @@ private static class WordCounterSpliterator implements Spliterator<Character> {
         @Override
         public boolean tryAdvance(Consumer<? super Character> action) {
             action.accept(string.charAt(currentChar++));
-            return currentChar < string.length();
+            return currentChar < string.length();         // 모든 문자를 반복 탐색
         }
 
         @Override
         public Spliterator<Character> trySplit() {
             int currentSize = string.length() - currentChar;
             if (currentSize < 10) {
-                return null;
+                return null;                              // 순차처리 가능하도록 충분히 작아지면 null을 반환
             }
-            for (int splitPos = currentSize / 2 + currentChar; splitPos < string.length(); splitPos++) {
-                if (Character.isWhitespace(string.charAt(splitPos))) {
-                    Spliterator<Character> spliterator = new WordCounterSpliterator(string.substring(currentChar, splitPos));
-                    currentChar = splitPos;
+            for (int splitPos = currentSize / 2 + currentChar; 
+                     splitPos < string.length(); splitPos++) {  // 분할할게 남았다면.. 파싱할 문자열의 중간을 분한 위치로 설정
+                if (Character.isWhitespace(string.charAt(splitPos))) {   //단어 중간이 잘리지 않도록 다음 공백이 나올때까지 분할 위치를 뒤로 이동
+                    Spliterator<Character> spliterator =                 // 처음부터 분할 위치까지 문자열을 파싱할 새로운  WordCounterSpliterator 를 생성 
+                         new WordCounterSpliterator(string.substring(currentChar, splitPos));
+                    currentChar = splitPos;                          // 이 WordCounterSpliterator의 시작위치를 분할 위치로 설정
                     return spliterator;
                 }
             }
@@ -262,7 +264,10 @@ private static class WordCounterSpliterator implements Spliterator<Character> {
 ```
 
 **(wordCounterSpliterator 활용)**
-
+```
+ Spliterator<Character> spliterator = new WordCounterSpliterator(s);lastSpace
+        Stream<Character> stream = StreamSupport.stream(spliterator, true);
+```
 
 ### 7.4 요약
 * 내부 반복을 이용하면 명시적으로는 다른 스레드를 사용하지 않고도 스트림을 병렬로 처리할 수 있다.
