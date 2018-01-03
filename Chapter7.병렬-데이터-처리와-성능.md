@@ -143,14 +143,24 @@ public class ForkJoinSumCalculator extends RecursiveTask<Long> {  //RecursiveTas
 > **병렬작업에 특화된 itertaor**
 * Sprilterator 인터페이스
 ```
-  public interface Splitorator<T>{      // T : Spliterator에서 탐색하는 요소 형식 <br/>
+  public interface Splitorator<T>{  // T : Spliterator에서 탐색하는 요소 형식 <br/>
     boolean tryAdvance(Consumer<? super T> action);  //tryAdvance :요소를 하나씩 소비하며 탐색할 요소가 남으면 참을 반환한다.
-    Spliterator<T> trySplit();    // 반환한 요소를 분할해서 두번째 Splitorator 생성 
-    long estimateSize();          // estimateSize : 탐색해야 할 요소 수 정보를 제공
-    int characteristics();        // ? 
+    Spliterator<T> trySplit();      // 반환한 요소를 분할해서 두번째 Splitorator 생성 
+    long estimateSize();            // estimateSize : 탐색해야 할 요소 수 정보를 제공
+    int characteristics();          // ? 
   }
 ```
 
+#### 7.3.1 분할 과정
+> 1. 첫번째 Splitorator에 trySplit을 호출하면 두번째 Splitorator가 생성됨
+> 2. 첫 단계의 두 Splitorator 에서 trySplit을 호출하면 네개의 Splitorator가 생성됨
+> 3. trySplit의 결과가 null이 될때(==자료구조를 더이상 분할할수 없을때)까지 위 과정 반복
+> 4. 호출한 모든 trySplit 결과가 null이면 재귀 분할 종료
+
+* Spliterator 특성 
+= characteristics 메서드 
+> characteristics 메서드는 Spliterator 자체의 특성 집합을 포함하는 int를 반환한다. (이 특성을가지고 Spliterator를 최적화시킴) <br/>
+> 예) ORDERED, SIZED, NONNULL, DISTINCT 등
 
 
 
