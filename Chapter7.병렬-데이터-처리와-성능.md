@@ -187,7 +187,7 @@ Stream<Character> stream = IntStream.range(0, SENTENTCE.length())
                                     .mapToObj(SENTENTCE::charAt);
 ```
 
-2.단어수를 계산하는 int변수와 마지막 문자의 공백여부를 기억하는 boolean변수 가 필요하다. 그리고 이들 변수를 캡슐화하는 클래스도 필요하다.
+2. 단어수를 계산하는 int변수와 마지막 문자의 공백여부를 기억하는 boolean변수 가 필요하다. 그리고 이들 변수를 캡슐화하는 클래스도 필요하다.
 ```
  private static class WordCounter {
         private final int counter;
