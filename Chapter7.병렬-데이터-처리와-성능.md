@@ -120,7 +120,7 @@ public class ForkJoinSumCalculator extends RecursiveTask<Long> {  //RecursiveTas
 
 * ForkJoinSumCaculator 실행
 > * ForkJoinSumCaculator 를 ForkJoinPool로 전달하면 풀의 스레드가 ForkJoinSumCaculator의 compute 메서드를 실행하면서 작업을 수행<br/>
-> * 태스크의 크기가 충분히 작아졌는지 확인하며, 아직 태스크의 크기가 크다고 판단되면 숫자배열을 반으로 분할해서 두개의 새로운 ForkJoinSumCaculator로 할당
+> * comute 메서드는 태스크의 크기가 충분히 작아졌는지 확인하며, 아직 태스크의 크기가 크다고 판단되면 숫자배열을 반으로 분할해서 두개의 새로운 ForkJoinSumCaculator로 할당
 > * 다시 ForkJoinPool이 새로 생성된 ForkJoinSumCaculator를 실행<br/>
 > * 태스크를 충분히 쪼갠뒤 각 서브태스크는 순차적으로 처리되며 이진트리의 태스크를 루트에서 역순으로 방문하여, 그 부분결과를 합쳐 최종결과를 계산 
 
@@ -128,6 +128,12 @@ public class ForkJoinSumCalculator extends RecursiveTask<Long> {  //RecursiveTas
 
 
 ####7.2.2 포크/조인 프레임워크를 제대로 사용하는 방법
+* Join메서드를 태스크에 호출하면 태스크가 생산하는 결과가 준비될 때까지 호출자를 블록 시킨다. 따라서 두 서브태스크가 모두 시작된 다음에 join을 호출해야한다.
+* RecursiveTask내에서는 ForkJoinPool의 invoke메서드를 사용하지 말아야한다. (대신 compute나 fork 메서드 직접호출)
+* 서브태스크에 fork메서드를 호출해서 ForkJoinPool의 일정을 조절할 수 있다 ?!?!?
+* 포크/조인 프레임워크를 이용하는 병렬 계산은 디버깅하기 어렵다. (fork라 불리는 다른 스레드에서 compute를 호출하기때문)
+* 포크/조인 프레임워크가 순차처리보다 빠르지 않을 수 있다. 또한 컴파일러 최적화는 병렬 버전보다는 순차버전에 집중될 수도 있다. 
+
 ####7.2.3 작업 훔치기
 
 
