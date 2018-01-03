@@ -162,7 +162,7 @@ public class ForkJoinSumCalculator extends RecursiveTask<Long> {  //RecursiveTas
 > characteristics 메서드는 Spliterator 자체의 특성 집합을 포함하는 int를 반환한다. (이 특성을가지고 Spliterator를 최적화시킴) <br/>
 > 예) ORDERED, SIZED, NONNULL, DISTINCT 등
 
-
+#### 7.3.2
 
 ### 7.4 요약
 * 내부 반복을 이용하면 명시적으로는 다른 스레드를 사용하지 않고도 스트림을 병렬로 처리할 수 있다.
