@@ -63,14 +63,11 @@ public static long sideEffectSum(long n) {
 1. 스레드풀을 이용하려면 RecursiveTask<R>의 서브클래스를 만들어야 한다. 
 2. RecursiveTask를 정의하기 위해서는 추상메서드 compute를 구현해야한다. 
 > compute는 태스크를 서브태스크로 분할하는 로직과 더이상 분할할 수 없을 때 개별 서브태스크의 결과를 생산할 알고리즘을 정의한다.
-
-
-####7.2.2 포크/조인 프레임워크를 제대로 사용하는 방법
-####7.2.3 작업 훔치기
+3. 예제 : 포크/조인 프레임워크를 사용하여 범위의 숫자를 더하기
 ```
-public class ForkJoinSumCalculator extends RecursiveTask<Long> {
+public class ForkJoinSumCalculator extends RecursiveTask<Long> {  //RecursiveTask 상속으로 사용할 태스크 생성
 
-    public static final long THRESHOLD = 10_000;
+    public static final long THRESHOLD = 10_000;  //분할 최소 기준값 
 
     private final long[] numbers;
     private final int start;
@@ -88,18 +85,22 @@ public class ForkJoinSumCalculator extends RecursiveTask<Long> {
 
     @Override
     protected Long compute() {
-        int length = end - start;
+        int length = end - start;   //더할 배열의 길이
         if (length <= THRESHOLD) {
-            return computeSequentially();
+            return computeSequentially();  //분할 최소 기준값보다 작으면 순차적으로 결과 계산
         }
-        ForkJoinSumCalculator leftTask = new ForkJoinSumCalculator(numbers, start, start + length/2);
-        leftTask.fork();
+        
+        //절반 더하는 서브태스크 생성
+        ForkJoinSumCalculator leftTask = new ForkJoinSumCalculator(numbers, start, start + length/2); 
+        leftTask.fork();  //ForkJoinPool의 다른 스레드로 새로 생성한 태스크를 비동기로 실행
+        //나머지 절반 더하는 서브태스크 생성 
         ForkJoinSumCalculator rightTask = new ForkJoinSumCalculator(numbers, start + length/2, end);
-        Long rightResult = rightTask.compute();
-        Long leftResult = leftTask.join();
-        return leftResult + rightResult;
+        Long rightResult = rightTask.compute(); // 두번째 서브태스크를 동기실행.  추가분할 있을 수 있다.
+        Long leftResult = leftTask.join(); //첫번째 서브태스크의 결과를 읽거나, 아직 결과 없을 경우 대기
+        return leftResult + rightResult; // 두 서브태스크의 결과를 조합
     }
-
+    
+    // 더 분할할 수 없을대 서브태스크의 결과를 계산하는 단순 알고리즘
     private long computeSequentially() {
         long sum = 0;
         for (int i = start; i < end; i++) {
@@ -115,6 +116,10 @@ public class ForkJoinSumCalculator extends RecursiveTask<Long> {
     }
 }
 ```
+
+####7.2.2 포크/조인 프레임워크를 제대로 사용하는 방법
+####7.2.3 작업 훔치기
+
 
 ### 7.3 Spliterator
 
