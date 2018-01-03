@@ -139,6 +139,19 @@ public class ForkJoinSumCalculator extends RecursiveTask<Long> {  //RecursiveTas
 
 
 ### 7.3 Spliterator
+> Spliterator는 '분할할 수 있는 반복자' 란 의미이다. <br/>
+> **병렬작업에 특화된 itertaor**
+* Sprilterator 인터페이스
+```
+  public interface Splitorator<T>{      // T : Spliterator에서 탐색하는 요소 형식 <br/>
+    boolean tryAdvance(Consumer<? super T> action);  //tryAdvance :요소를 하나씩 소비하며 탐색할 요소가 남으면 참을 반환한다.
+    Spliterator<T> trySplit();    // 반환한 요소를 분할해서 두번째 Splitorator 생성 
+    long estimateSize();          // estimateSize : 탐색해야 할 요소 수 정보를 제공
+    int characteristics();        // ? 
+  }
+```
+
+
 
 
 ### 7.4 요약
