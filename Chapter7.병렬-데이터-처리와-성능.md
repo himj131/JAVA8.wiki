@@ -116,7 +116,7 @@ public class ForkJoinSumCalculator extends RecursiveTask<Long> {  //RecursiveTas
     }
 }
 ```
-일반적으로  애플리케이션에서는 둘 이상의 ForkJoinPoll을 사용하지 않는다.
+> (참고) 일반적으로  애플리케이션에서는 둘 이상의 ForkJoinPoll을 사용하지 않는다.
 ####7.2.2 포크/조인 프레임워크를 제대로 사용하는 방법
 ####7.2.3 작업 훔치기
 
