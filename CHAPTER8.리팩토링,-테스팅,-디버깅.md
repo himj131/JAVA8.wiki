@@ -96,11 +96,152 @@ logger.log(Level.FINER, ()->"Problem:"+getnerateDiagnostic());
 **람다표현식으로 기존의 불필요한 디자인패턴을 제거하거나 간결하게 재구현 해보기**
 
 #### 8.2.1 전략(패턴)
-> 전략패턴 : 한 유형의 알고리즘을 보유한 상태에서 런타임에 적절한 알고리즘을 선택하는 기법
+> 전략패턴 : 한 유형의 알고리즘을 보유한 상태에서 런타임에 적절한 알고리즘을 선택하는 기법 <br/>
+
+```
+ public static void main(String[] args) {
+        // old school
+        Validator v1 = new Validator(new IsNumeric());
+        System.out.println(v1.validate("aaaa"));
+        Validator v2 = new Validator(new IsAllLowerCase ());
+        System.out.println(v2.validate("bbbb"));
+    }
+
+interface ValidationStrategy {
+        public boolean execute(String s);
+    }
+    
+    //소문자 검증
+    static private class IsAllLowerCase implements ValidationStrategy {
+        public boolean execute(String s){
+            return s.matches("[a-z]+");
+        }
+    }
+    
+    //숫자 검증
+    static private class IsNumeric implements ValidationStrategy {
+        public boolean execute(String s){
+            return s.matches("\\d+");
+        }
+    }
+
+    static private class Validator{
+        private final ValidationStrategy strategy;
+        public Validator(ValidationStrategy v){
+            this.strategy = v;
+        }
+        public boolean validate(String s){
+            return strategy.execute(s); }
+    }
+```
+\> 람다식으로 변형 : 새로운 클래스를 구현할 필요없이 람다 표현식을 직접 전달 <br/>
+\> 람다표현식은 '전략'을 캡슐화 한다. 즉 전략 디자인 패턴을 람다표현식으로 대체시킬수 있다.
+
+```
+    // with lambdas
+    Validator v3 = new Validator((String s) -> s.matches("\\d+"));
+    System.out.println(v3.validate("aaaa"));
+    Validator v4 = new Validator((String s) -> s.matches("[a-z]+"));
+    System.out.println(v4.validate("bbbb"));
+```
 
 #### 8.2.2 템플릿 메서드(패턴)
+> 템플릿 패턴 : 한 알고리즘에 대해 이를 조금 수정하여 적용해야 할때 사용하는 패턴<br/>
+```
+ abstract class OnlineBanking {
+    public void processCustomer(int id){
+        Customer c = Database.getCustomerWithId(id);
+        makeCustomerHappy(c);
+    }
+    abstract void makeCustomerHappy(Customer c);
+
+
+    // dummy Customer class
+    static private class Customer {}
+    // dummy Datbase class
+    static private class Database{
+        static Customer getCustomerWithId(int id){ return new Customer();}
+    }
+ }
+```
+```
+    // makeCoutomerHappy의 메서드 시그너처와 일치하도록 두번째인수추가.
+    public void processCustomer(int id, Consumer<Customer> makeCustomerHappy){
+        Customer c = Database.getCustomerWithId(id);
+        makeCustomerHappy.accept(c);
+    }
+    //onlineBanking  클래스의 상속없이 람다표현식을 파라미터로 전달해 다양한 동작 추가
+    public static void main(String[] args) {
+        new OnlineBankingLambda().processCustomer(1337, (Customer c) -> System.out.println("Hello!"));
+    }
+```
+
 #### 8.2.3 옵저버(패턴)
+> 옵저버 패턴 : 어떤 이벤트가 발생했을 때 한 객체(subject)가 다른 객체리스트(observer)에 자동으로 알림을 보내야 할때 사용하는 디자인 패턴
+```
+interface Observer{
+        void inform(String tweet);
+    }
+
+    interface Subject{
+        void registerObserver(Observer o);
+        void notifyObservers(String tweet);
+    }
+     
+    // 포함하는 키워드 내용에 따른 다양한 Observer 정의
+    static private class NYTimes implements Observer{
+        @Override
+        public void inform(String tweet) {
+            if(tweet != null && tweet.contains("money")){
+                System.out.println("Breaking news in NY!" + tweet);
+            }
+        }
+    }
+
+    static private class Guardian implements Observer{
+        @Override
+        public void inform(String tweet) {
+            if(tweet != null && tweet.contains("queen")){
+                System.out.println("Yet another news in London... " + tweet);
+            }
+        }
+    }
+
+    static private class LeMonde implements Observer{
+        @Override
+        public void inform(String tweet) {
+            if(tweet != null && tweet.contains("wine")){
+                System.out.println("Today cheese, wine and news! " + tweet);
+            }
+        }
+    }
+    // 옵저버 등록 >> 각 옵저버에 알림
+    static private class Feed implements Subject{
+        private final List<Observer> observers = new ArrayList<>();
+        public void registerObserver(Observer o) {
+            this.observers.add(o);
+        }
+        public void notifyObservers(String tweet) {
+            observers.forEach(o -> o.inform(tweet));
+        }
+    } 
+```
+\> 람다식으로 변형 : 새로운 클래스(다양한 Observer)를 구현할 필요없이 람다 표현식을 직접 전달한다. <br/>
+\> 옵저버가 상태값을 갖거나, 복잡하다면 람다표현식보다는 기존 클래스 구현방식을 이용한다.
+```
+    feedLambda.registerObserver((String tweet) -> {
+        if(tweet != null && tweet.contains("money")){
+            System.out.println("Breaking news in NY! " + tweet); }
+    });
+    feedLambda.registerObserver((String tweet) -> {
+        if(tweet != null && tweet.contains("queen")){
+            System.out.println("Yet another news in London... " + tweet); }
+    });
+    feedLambda.notifyObservers("Money money money, give me money!");  //첫번째 옵저버가 실행됌.
+```
 #### 8.2.4 의무 체인(패턴)
+
+
 #### 8.2.5 팩토리(패턴)
 
 ## 8.3 람다 테스팅 
@@ -133,13 +274,13 @@ public void testFilter() throws Exception{
 > 프로그램이 메서드를 호출할 때마다 프로그렘에서의 호출위치, 호출할때의 인수값, 호출된 메서드의 지역변수 등을 포함한 호출 정보가 생성되고 이들 정보가 스택 프레임에 담긴다.
 
 ***람다와 스택 트레이스**
-> *메서드 레퍼런스를 사용해도 스택 트레이스에는 메서드명이 나타나지 않는다. <br/>
-> *대신 컴파일러가 람다를 참조하는 이름을 만들어내 표현한다.(예) at Debugging$$Lamda$5...등)<br/>
-> *메서드 레퍼런스를 사용하는 클래스와 같은곳에 선언되어 있는 메서드를 참조할 때는 메서드 레퍼런스 이름이 스택트레이스에 나타난다.
+> \* 메서드 레퍼런스를 사용해도 스택 트레이스에는 메서드명이 나타나지 않는다. <br/>
+> \* 대신 컴파일러가 람다를 참조하는 이름을 만들어내 표현한다.(예) at Debugging$$Lamda$5...등)<br/>
+> \* 메서드 레퍼런스를 사용하는 클래스와 같은곳에 선언되어 있는 메서드를 참조할 때는 메서드 레퍼런스 이름이 스택트레이스에 나타난다.
 
 #### 8.4.2 정보 로깅
-* **peek : 스트림의 각요소를 소비한것처럼 동작을 실행. 확인한 요소는 파이프라인의 다음연산으로 그대로 전달** <br/>
-파이프 라인의 각각의 연산(map, filter등)뒤에 **_.peek(실행로직)_** 를 사용하여 값이나 상태를 확인할 수 있다.
+* **peek : 스트림의 각요소를 소비한 것처럼 동작실행. 확인한 요소는 파이프라인의 다음연산으로 전달** <br/>
+파이프 라인의 각각의 연산(map, filter등)뒤에 **_.peek(실행로직)_** 를 사용하여 값이나 상태를 확인가능.
 
 ## 8.5 요약
 * 람다 표현식으로가독성이 좋고 더 유연한 코드를 만들 수 있다.
