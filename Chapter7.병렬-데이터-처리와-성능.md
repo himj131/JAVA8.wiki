@@ -6,7 +6,7 @@
 #### 7.1.1 순차 스트림을 병렬 스트림으로 변환하기
 순차 스트림에 parallel 메서드를 호출하면 기존의 함수형 리듀싱 연산이 병렬로 처리된다.
 
-```
+```java
 public static long parallelSum(long n){
    return Stream.iterate(1L, i -> i + 1)
                 .limit(n)
@@ -28,14 +28,14 @@ parallel을 호출하면 이후 연산이 병렬로 수행해야 함을 의미�
 
 #### 7.1.3 병렬 스트림의 올바른 사용법
 **병렬 스트림을 사용하기전 공유된 상태를 바꾸는 알고리즘의 사용을 주의하자**
-```
+```java
 public static long sideEffectSum(long n) {
         Accumulator accumulator = new Accumulator();
         LongStream.rangeClosed(1, n).forEach(accumulator::add);
         return accumulator.total;
     }
 ```
-```
+```java
  public static class Accumulator {
         private long total = 0;  //<-- 공유하는 total값을 초기화
 
@@ -64,7 +64,7 @@ public static long sideEffectSum(long n) {
 2. RecursiveTask를 정의하기 위해서는 추상메서드 compute를 구현해야한다. 
 > compute는 태스크를 서브태스크로 분할하는 로직과 더이상 분할할 수 없을 때 개별 서브태스크의 결과를 생산할 알고리즘을 정의한다.
 3. 예제 : 포크/조인 프레임워크를 사용하여 범위의 숫자를 더하기
-```
+```java
 public class ForkJoinSumCalculator extends RecursiveTask<Long> {  //RecursiveTask 상속으로 사용할 태스크 생성
 
     public static final long THRESHOLD = 10_000;  //분할 최소 기준값 
@@ -142,7 +142,7 @@ public class ForkJoinSumCalculator extends RecursiveTask<Long> {  //RecursiveTas
 > Spliterator는 '분할할 수 있는 반복자' 란 의미이다. <br/>
 > **병렬작업에 특화된 itertaor**
 * Sprilterator 인터페이스
-```
+```java
   public interface Splitorator<T>{  // T : Spliterator에서 탐색하는 요소 형식 <br/>
     boolean tryAdvance(Consumer<? super T> action);  //tryAdvance :요소를 하나씩 소비하며 탐색할 요소가 남으면 참을 반환한다.
     Spliterator<T> trySplit();      // 반환한 요소를 분할해서 두번째 Splitorator 생성 
@@ -164,7 +164,7 @@ public class ForkJoinSumCalculator extends RecursiveTask<Long> {  //RecursiveTas
 
 #### 7.3.2 커스텀 Spliterator 구현하기
 **(함수형으로 단어 개수 계산하기)**
-```
+```java
 public static int countWordsIteratively(String s) {
         int counter = 0;
         boolean lastSpace = true;
@@ -182,13 +182,13 @@ public static int countWordsIteratively(String s) {
 ```
 **(함수형으로 단어 개수 계산 메서드 재구현하기)** <br/>
 1. 스트림은 int, long, double 기본형만 제공하므로 Stream<Character>을 사용해야한다.
-```
+```java
 Stream<Character> stream = IntStream.range(0, SENTENTCE.length())
                                     .mapToObj(SENTENTCE::charAt);
 ```
 
 2. 단어수를 계산하는 int변수와 마지막 문자의 공백여부를 기억하는 boolean변수 가 필요하다. 그리고 이들 변수를 캡슐화하는 클래스도 필요하다.
-```
+```java
  private static class WordCounter {
         private final int counter;
         private final boolean lastSpace;
@@ -216,7 +216,7 @@ Stream<Character> stream = IntStream.range(0, SENTENTCE.length())
     }
 ```
 **(WordCounter 병렬로 수행하기)**
-```
+```java
 private static class WordCounterSpliterator implements Spliterator<Character> {
 
         private final String string;
@@ -264,7 +264,7 @@ private static class WordCounterSpliterator implements Spliterator<Character> {
 ```
 
 **(wordCounterSpliterator 활용)**
-```
+```java
  Spliterator<Character> spliterator = new WordCounterSpliterator(s);lastSpace
         Stream<Character> stream = StreamSupport.stream(spliterator, true);
 ```
