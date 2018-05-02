@@ -3,7 +3,7 @@
 > 가독성이 좋은 코드는 유지보수에 용이하다
 
 #### 8.1.2 익명 클래스를 람다 표현식으로 리팩토링하기
-```
+```java
 //익명클래스사용
 public static void main(String[] args) {
 		Runnable r1 = new Runnable() {
@@ -12,14 +12,14 @@ public static void main(String[] args) {
 			}
 		};
 ```
-```
+```java
 //람다 표현식 사용
 Runnable r2 = () -> System.out.println("Hello");	
 ```
 ***익명클래스를 람다표현식으로 바꿀때 주의할점**
 1. 익명 클래스에서 사용한 this는 익명클래스 자신을 가리킨다. 람다에서의 this는 람다를 감싸는 클래스를 가리킨다.
 2. 익명 클래스는 감싸고 있는 클래스의 변수를 가릴수 있다.
-```
+```java
 int a =10;
 Runnable r1 = () -> {
      int a = 2;
@@ -37,7 +37,7 @@ Runnable r2 = new Runnable() {
 
 #### 8.1.3 람다 표현식을 메서드 레퍼런스로 리팩토링하기
 ***메서드 레퍼런스는 람다표현식보다 가독성이 더 좋다**
-```
+```java
 //람다 표현식
 ...groupingBy(dish()->
                   if(dish.getCalories() <= 400) return CaloricLevel.DIET;
@@ -58,17 +58,17 @@ summingInt등의 컬렉터 API를 활용하여 코드의 의도를 명확하게 
 **동작파라미터화를 이용하여 변화하는 요구사항에 대응**
 * 함수형 인터페이스 적용
 * 조건부 연기 실행
-```
+```java
 //문제1.logger의 상태노출, 문제2.메세지 로깅할때마다 logger 객체상태 확인
 if(logger.isLoggable(Log.FINER){
    logger.finer("Problem:"+getnerateDiagnostic();
 }
 ```
-```
+```java
 //위의 문제1. 해결+ 불필요한 if 문 제거함. but, 로거 비활성시에도 매번 로깅메세지 평가
 logger.log(Level.FINER, "Problem:"+getnerateDiagnostic());
 ```
-```
+```java
 //logger수준이 FINER일때만 메세지 생성
 public void log(Level level, Supplier<String> msgSupplier)
 
@@ -76,7 +76,7 @@ logger.log(Level.FINER, ()->"Problem:"+getnerateDiagnostic());
 ```
 * 실행 어라운드
 같은 준비, 종료 과정을 반복적으로 수행할때, 실제 자원을 처리하는 코드만 동작 파라미터화 시킴
-```
+```java
        //processFile 메서드가 BufferedReader를 이용해 다른 동작을 수행할 수 있도록 processFile의 동작을 파라미터화.
        public static String processFile(BufferedReaderProcessor p) throws IOException {
 		try(BufferedReader br = new BufferedReader(new FileReader("lambdasinaction/chap3/data.txt"))){
@@ -98,7 +98,7 @@ logger.log(Level.FINER, ()->"Problem:"+getnerateDiagnostic());
 #### 8.2.1 전략(패턴)
 > 전략패턴 : 한 유형의 알고리즘을 보유한 상태에서 런타임에 적절한 알고리즘을 선택하는 기법 <br/>
 
-```
+```java
  public static void main(String[] args) {
         // old school
         Validator v1 = new Validator(new IsNumeric());
@@ -137,7 +137,7 @@ interface ValidationStrategy {
 \> 람다식으로 변형 : 새로운 클래스를 구현할 필요없이 람다 표현식을 직접 전달 <br/>
 \> 람다표현식은 '전략'을 캡슐화 한다. 즉 전략 디자인 패턴을 람다표현식으로 대체시킬수 있다.
 
-```
+```java
     // with lambdas
     Validator v3 = new Validator((String s) -> s.matches("\\d+"));
     System.out.println(v3.validate("aaaa"));
@@ -147,7 +147,7 @@ interface ValidationStrategy {
 
 #### 8.2.2 템플릿 메서드(패턴)
 > 템플릿 패턴 : 한 알고리즘에 대해 이를 조금 수정하여 적용해야 할때 사용하는 패턴<br/>
-```
+```java
  abstract class OnlineBanking {
     public void processCustomer(int id){
         Customer c = Database.getCustomerWithId(id);
@@ -164,7 +164,7 @@ interface ValidationStrategy {
     }
  }
 ```
-```
+```java
     // makeCoutomerHappy의 메서드 시그너처와 일치하도록 두번째인수추가.
     public void processCustomer(int id, Consumer<Customer> makeCustomerHappy){
         Customer c = Database.getCustomerWithId(id);
@@ -178,7 +178,7 @@ interface ValidationStrategy {
 
 #### 8.2.3 옵저버(패턴)
 > 옵저버 패턴 : 어떤 이벤트가 발생했을 때 한 객체(subject)가 다른 객체리스트(observer)에 자동으로 알림을 보내야 할때 사용하는 디자인 패턴
-```
+```java
 interface Observer{
         void inform(String tweet);
     }
@@ -228,7 +228,7 @@ interface Observer{
 ```
 \> 람다식으로 변형 : 새로운 클래스(다양한 Observer)를 구현할 필요없이 람다 표현식을 직접 전달한다. <br/>
 \> 옵저버가 상태값을 갖거나, 복잡하다면 람다표현식보다는 기존 클래스 구현방식을 이용한다.
-```
+```java
     feedLambda.registerObserver((String tweet) -> {
         if(tweet != null && tweet.contains("money")){
             System.out.println("Breaking news in NY! " + tweet); }
@@ -241,7 +241,7 @@ interface Observer{
 ```
 #### 8.2.4 의무 체인(패턴)
 > 의무체인 패턴 : 작업처리 객체의 체인을 만들때 사용
-```
+```java
 static private abstract class ProcessingObject<T> {
         protected ProcessingObject<T> successor;
 
@@ -282,7 +282,7 @@ static private abstract class ProcessingObject<T> {
 ```
 
 \> 람다표현식, UnaryOperator<String>(단항연산), andThen 메서드를 이용해 간단히 표현 가능
-```
+```java
        UnaryOperator<String> headerProcessing =
                 (String text) -> "From Raoul, Mario and Alan: " + text;
         UnaryOperator<String> spellCheckerProcessing =
@@ -293,7 +293,7 @@ static private abstract class ProcessingObject<T> {
 ```
 #### 8.2.5 팩토리(패턴)
 > 팩토리 패턴 : 인스턴스화 로직을 클라이언트에 노출하지 않고 객체를 만들때 사용하는 패턴
-```
+```java
     static private class ProductFactory {
         public static Product createProduct(String name){
             switch(name){
@@ -307,7 +307,7 @@ static private abstract class ProcessingObject<T> {
   Product p1 = ProductFactory.createProduct("loan");
 ```
 \> 메서드레퍼런스를 이용해서 다양한 상품을 인스턴스화 할수 있다.
-```
+```java
    // 상품명을 생성자로 연결하는 Map을 만들어서 코드를 재구현
    final static private Map<String, Supplier<Product>> map = new HashMap<>();
     static {
@@ -337,7 +337,7 @@ static private abstract class ProcessingObject<T> {
 
 #### 8.3.4 고차원 함수 테스팅
 고차원함수(함수를 인수로 받거나 다른함수를 반환하는 메서드)의 경우 메서드가 람다로인수를 받을때 다른람다를 이용하여 메서드의 동작을 테스트한다.
-```
+```java
 // filter메서드 테스트시 프레디케이트를 이용
 @Test
 public void testFilter() throws Exception{
