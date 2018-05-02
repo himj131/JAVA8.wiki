@@ -63,7 +63,7 @@ int totalCalories = menu.stream().collect(reducing(
 대신 람다 표현식으로 필요한 로직을 구현 해야한다.
 
 #### 6.3.1 다수준 그룹화
-```
+```java
    private static Map<Dish.Type, Map<CaloricLevel, List<Dish>>> groupDishedByTypeAndCaloricLevel() {
         return menu.stream().collect(
                 groupingBy(Dish::getType,  // 요리 종류별
@@ -79,7 +79,7 @@ int totalCalories = menu.stream().collect(reducing(
 #### 6.3.2 서브그룹으로 데이터 수집
 * 컬렉터 결과를 다른 형식에 적용하기 <br/>
 **collectingAndThen : 적용할 컬렉터와 변환 함수를 인수로 받아 다른 컬렉터를 반환**
-```
+```java
 private static Map<Dish.Type, Dish> mostCaloricDishesByTypeWithoutOprionals() {
          menu.stream().collect( groupingBy(Dish::getType, //분류함수(종류에따라 서브스크림 그룹화)
                        collectingAndThen( // 이부분이하는 위에서 그룹화된 서브스크림에 적용된다.
@@ -99,7 +99,7 @@ private static Map<Dish.Type, Dish> mostCaloricDishesByTypeWithoutOprionals() {
 
 #### 6.4.2 숫자를 소수와 비소수로 분할하기
 1. 소수/비소수 판단 프레디케이트 구현
-```
+```java
 public static boolean isPrime(int candidate) {
         return IntStream.range(2, candidate) // 2부터 candidate미만 사이의 자연수 생성
                         .noneMatch(i -> candidate % i == 0);
@@ -114,7 +114,7 @@ public static boolean isPrime(int candidate) {
     }
 ```
 3.isPrime메서드를 프레디케이트로 이용, partitioningBy컬렉터로 리듀스해서 소수/비소수 분류하기
-```
+```java
 public static Map<Boolean, List<Integer>> partitionPrimes(int n) {
         return IntStream.rangeClosed(2, n).boxed()
                 .collect(partitioningBy(candidate -> isPrime(candidate)));
@@ -149,7 +149,7 @@ Collector인터페이스는 리듀싱연산(즉, 컬렉터)를 어떻게 구현�
 
 ### 6.6 커스텀 컬렉터를 구현해서 성능 개선하기 
 소수/비소수 분류하기 성능 개선
-```
+```java
    public static Map<Boolean, List<Integer>> partitionPrimes(int n) {
         return IntStream.rangeClosed(2, n).boxed()
                 .collect(partitioningBy(candidate -> isPrime(candidate)));
@@ -158,12 +158,12 @@ Collector인터페이스는 리듀싱연산(즉, 컬렉터)를 어떻게 구현�
 
 ### 6.6.1 소수로만 나누기
 1. 1단계 : Collector 클래스 시그너처 정의
-```
+```java
 public static class PrimeNumbersCollector
             implements Collector<Integer, Map<Boolean, List<Integer>>, Map<Boolean, List<Integer>>>
 ```
 2. 2단계 : 리듀싱 연산 구현
-```
+```java
         //supplier 는 누적자를 만드는 함수를 반환히야 한다.
         @Override
         public Supplier<Map<Boolean, List<Integer>>> supplier() {
@@ -197,7 +197,7 @@ public static class PrimeNumbersCollector
 ```
 3. 3단계 : 병렬 실행할 수 있는 컬렉터 만들기(가능하다면)
 순차적인 알고리즘에서는 컬렉터를 병렬로 사용할수 없다. 이때 combiner는 빈 구현체로 남겨놓을수 있다.
-```
+```java
  //두번재 맵의 소수/비소수 리스트의 모든 수를 첫번째 맵에 추가
  @Override
         public BinaryOperator<Map<Boolean, List<Integer>>> combiner() {
@@ -209,7 +209,7 @@ public static class PrimeNumbersCollector
         }
 ```
 4. 4단계 : finisher 메서드와 컬렉터의 charateristics 메서드
-```
+```java
    //accumulator의 형식은 컬렉터 결과 형식과 같으므로 항등함수 반환
    @Override
         public Function<Map<Boolean, List<Integer>>, Map<Boolean, List<Integer>>> finisher() {
